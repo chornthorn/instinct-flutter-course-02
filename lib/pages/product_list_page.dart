@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 import '../providers/product_list_provider.dart';
-import '../types/types.dart' as types;
-import '../data/sample_products.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -44,7 +40,9 @@ class _ProductListPageState extends State<ProductListPage> {
           if (_productListProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           } else if (_productListProvider.errorMessage.isNotEmpty) {
-            return Center(child: Text('Error: ${_productListProvider.errorMessage}'));
+            return Center(
+              child: Text('Error: ${_productListProvider.errorMessage}'),
+            );
           }
 
           return ListView.builder(
