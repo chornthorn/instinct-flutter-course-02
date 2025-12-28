@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/product_model.dart';
 import '../providers/product_list_provider.dart';
 
 class ProductListPage extends StatefulWidget {
@@ -9,16 +11,21 @@ class ProductListPage extends StatefulWidget {
 }
 
 class _ProductListPageState extends State<ProductListPage> {
-  final _productListProvider = ProductListProvider();
-
   @override
   void initState() {
     super.initState();
-    // _fetchProducts();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.read<ProductListProvider>().fetchProducts();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final _productListProvider = Provider.of<ProductListProvider>(
+      context,
+      listen: false,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -34,14 +41,13 @@ class _ProductListPageState extends State<ProductListPage> {
         onPressed: _productListProvider.fetchProducts,
         child: const Icon(Icons.refresh),
       ),
-      body: ListenableBuilder(
-        listenable: _productListProvider,
-        builder: (context, child) {
-          if (_productListProvider.isLoading) {
+      body: Consumer<ProductListProvider>(
+        builder: (context, productListProvider, child) {
+          if (productListProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (_productListProvider.errorMessage.isNotEmpty) {
+          } else if (productListProvider.errorMessage.isNotEmpty) {
             return Center(
-              child: Text('Error: ${_productListProvider.errorMessage}'),
+              child: Text('Error: ${productListProvider.errorMessage}'),
             );
           }
 
@@ -60,7 +66,7 @@ class _ProductListPageState extends State<ProductListPage> {
 }
 
 class _ProductCard extends StatelessWidget {
-  final Map<String, dynamic> product;
+  final ProductResModel product;
 
   const _ProductCard({required this.product});
 
@@ -84,7 +90,7 @@ class _ProductCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
-                  product['image'] as String,
+                  product.image,
                   width: 100,
                   height: 100,
                   fit: BoxFit.cover,
@@ -120,7 +126,7 @@ class _ProductCard extends StatelessWidget {
                   children: [
                     // Category
                     Text(
-                      product['category'] as String,
+                      product.category,
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.grey[600],
@@ -131,7 +137,7 @@ class _ProductCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     // Title
                     Text(
-                      product['title'] as String,
+                      product.title,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -143,7 +149,7 @@ class _ProductCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     // Description
                     Text(
-                      product['description'] as String,
+                      product.description,
                       style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -162,8 +168,7 @@ class _ProductCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              (product['rating']['rate'] as num)
-                                  .toStringAsFixed(1),
+                              (product.rating.rate).toStringAsFixed(1),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -172,7 +177,7 @@ class _ProductCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '(${product['rating']['count']})',
+                              '(${product.rating.count})',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey[600],
@@ -183,7 +188,7 @@ class _ProductCard extends StatelessWidget {
                         const Spacer(),
                         // Price
                         Text(
-                          '\$${product['price'] as num}',
+                          '\$${product.price}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

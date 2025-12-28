@@ -1,14 +1,19 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+
+import '../models/product_model.dart';
+import '../services/products_service.dart';
 
 class ProductListProvider extends ChangeNotifier {
-  List<Map<String, dynamic>> _products = [];
+  final ProductsService _productsService;
+
+  ProductListProvider({required ProductsService productsService})
+    : _productsService = productsService;
+
+  List<ProductResModel> _products = [];
   bool _isLoading = false;
   String _errorMessage = '';
 
-  List<Map<String, dynamic>> get products => _products;
+  List<ProductResModel> get products => _products;
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
 
@@ -17,15 +22,7 @@ class ProductListProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await http.get(
-        Uri.parse('https://fakestoreapi.com/products'),
-      );
-
-      var _productList = jsonDecode(response.body) as List<dynamic>; // cast
-
-      _products = _productList
-          .map((product) => product as Map<String, dynamic>)
-          .toList();
+      _products = await _productsService.getProducts();
     } catch (error) {
       _errorMessage = error.toString();
       notifyListeners();

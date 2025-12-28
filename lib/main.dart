@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 import 'pages/product_list_page.dart';
+import 'providers/product_list_provider.dart';
+import 'package:provider/provider.dart';
+
+import 'services/products_service.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider(create: (context) => ProductsService()),
+        ChangeNotifierProvider(
+          create: (context) => ProductListProvider(
+            productsService: context.read<ProductsService>(),
+          ),
+        ),
+      ],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
