@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/product_model.dart';
 import '../services/products_service.dart';
@@ -32,3 +33,7 @@ class ProductListProvider extends ChangeNotifier {
     }
   }
 }
+
+final productListProvider = ChangeNotifierProvider<ProductListProvider>((ref) {
+  return ProductListProvider(productsService: ProductsService());
+});

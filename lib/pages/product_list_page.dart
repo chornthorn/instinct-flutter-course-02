@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../bloc/product_list/product_list_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/product_model.dart';
+import '../providers/product_list_provider.dart';
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -15,7 +15,7 @@ class _ProductListPageState extends State<ProductListPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      context.read<ProductListBloc>().add(ProductListFetchEvent());
+      //
     });
   }
 
@@ -32,23 +32,34 @@ class _ProductListPageState extends State<ProductListPage> {
         foregroundColor: Colors.black87,
       ),
       backgroundColor: Colors.grey[50],
-      body: BlocBuilder<ProductListBloc, ProductListState>(
-        builder: (context, state) {
-          if (state is ProductListLoading) {
+      floatingActionButton: Consumer(
+        builder: (context, ref, child) {
+          return FloatingActionButton(
+            onPressed: () {
+              ref.read(productListProvider).fetchProducts();
+            },
+            child: const Icon(Icons.refresh),
+          );
+        },
+      ),
+      body: Consumer(
+        builder: (context, ref, child) {
+          final isLoad = ref.watch(productListProvider).isLoading;
+          final isError = ref.watch(productListProvider).errorMessage;
+          final products = ref.watch(productListProvider).products;
+
+          if (isLoad) {
             return const Center(child: CircularProgressIndicator());
-          } else if (state is ProductListError) {
-            return Center(child: Text('Error: ${state.message}'));
-          } else if (state is ProductListSuccess) {
+          } else if (isError.isNotEmpty) {
+            return Center(child: Text('Error: $isError'));
+          } else {
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.products.length,
+              itemCount: products.length,
               itemBuilder: (context, index) {
-                final product = state.products[index];
-                return _ProductCard(product: product);
+                return _ProductCard(product: products[index]);
               },
             );
           }
-          return const SizedBox.shrink();
         },
       ),
     );
