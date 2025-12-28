@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../providers/product_list_provider.dart';
 import '../types/types.dart' as types;
 import '../data/sample_products.dart';
 import 'package:http/http.dart' as http;
@@ -12,20 +13,7 @@ class ProductListPage extends StatefulWidget {
 }
 
 class _ProductListPageState extends State<ProductListPage> {
-  Future<List<Map<String, dynamic>>> _fetchProducts() async {
-    final response = await http.get(
-      Uri.parse('https://fakestoreapi.com/products'),
-    );
-    if (response.statusCode == 200) {
-      var _productList = jsonDecode(response.body) as List<dynamic>; // cast
-
-      return _productList
-          .map((product) => product as Map<String, dynamic>)
-          .toList();
-    } else {
-      return [];
-    }
-  }
+  final _productListProvider = ProductListProvider();
 
   @override
   void initState() {
@@ -47,24 +35,24 @@ class _ProductListPageState extends State<ProductListPage> {
       ),
       backgroundColor: Colors.grey[50],
       floatingActionButton: FloatingActionButton(
-        onPressed: _fetchProducts,
+        onPressed: _productListProvider.fetchProducts,
         child: const Icon(Icons.refresh),
       ),
-      body: FutureBuilder(
-        future: _fetchProducts(),
-        builder: (context, asyncSnapshot) {
-          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+      body: ListenableBuilder(
+        listenable: _productListProvider,
+        builder: (context, child) {
+          if (_productListProvider.isLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (asyncSnapshot.hasError) {
-            return Center(child: Text('Error: ${asyncSnapshot.error}'));
+          } else if (_productListProvider.errorMessage.isNotEmpty) {
+            return Center(child: Text('Error: ${_productListProvider.errorMessage}'));
           }
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: asyncSnapshot.data?.length ?? 0,
+            itemCount: _productListProvider.products.length,
             itemBuilder: (context, index) {
-              final product = asyncSnapshot.data?[index];
-              return _ProductCard(product: product ?? {});
+              final product = _productListProvider.products[index];
+              return _ProductCard(product: product);
             },
           );
         },
@@ -108,7 +96,7 @@ class _ProductCard extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: loadingProgress.expectedTotalBytes != null
                             ? loadingProgress.cumulativeBytesLoaded /
-                                loadingProgress.expectedTotalBytes!
+                                  loadingProgress.expectedTotalBytes!
                             : null,
                       ),
                     );
