@@ -7,11 +7,10 @@ environment:
   sdk: ^3.10.3
 
 dependencies:
-  flutter:
-    sdk: flutter
-  go_router: ^17.0.1
-  provider: ^6.1.2
+  flutter_core:
+    path: pkg/flutter
   http: ^1.6.0
+  
 
 dev_dependencies:
   flutter_test:

@@ -1,8 +1,17 @@
-import 'package:flutter/material.dart';
-import 'pages/product_list_page.dart';
+import 'package:flutter_core/flutter.dart';
+
+import 'providers/counter_provider.dart';
+import 'routers/app_router.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        StateNotifierProvider(create: (context) => CounterProvider()),
+      ],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
@@ -10,13 +19,6 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Product List',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
-      home: const ProductListPage(),
-    );
+    return MaterialApp.router(routerConfig: AppRouter.router);
   }
 }
